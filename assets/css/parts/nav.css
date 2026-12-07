@@ -613,10 +613,52 @@ a.yq-mega__col-title:hover{ color: var(--yq-ink); border-bottom-color: var(--yq-
   .yq-searchbtn--icon{ display: inline-flex; }
   .yq-search > .yq-container{ padding-top: 20px; padding-bottom: 24px; }
   .yq-search.is-open{ max-height: 300px; }
+
+  /* --- Nav dạng tab cuộn ngang: vẫn đọc được nhãn, không phải mở menu ---
+     Header = hàng trên 68px + dải tab --yq-nav-h. Cuộn xuống: cả header ẩn (như cũ). */
+  :root{ --yq-nav-h: 44px; --yq-head-full: 112px; --yq-header-h: 112px; }
+  .yq-nav{ display: block; }
+  .yq-nav > .yq-container{ padding-inline: 0; max-width: none; }
+  .yq-nav__list{
+    justify-content: flex-start; gap: 0;
+    overflow-x: auto; overflow-y: hidden;
+    padding-inline: 10px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* mờ 2 mép -> gợi ý còn tab để vuốt */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+  }
+  .yq-nav__list::-webkit-scrollbar{ display: none; }
+  .yq-nav__item{ flex: none; scroll-snap-align: start; }
+  .yq-nav__link{
+    max-width: none; padding: 0 12px;
+    font-size: 11px; letter-spacing: .1em;
+  }
+  .yq-nav__link::after{ left: 12px; right: 12px; bottom: 8px; }
+  .yq-nav__caret{ margin-left: -3px; }
+
+  /* Panel mở từ dải tab: cuộn trong panel, không tràn màn hình */
+  .yq-navpanel{
+    max-height: calc(100vh - var(--yq-head-full));
+    max-height: calc(100dvh - var(--yq-head-full));
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .yq-mega__inner{ padding: 22px 0 26px; }
+  .yq-season__inner{ padding: 22px 0 26px; }
+  .yq-season__head{ align-items: flex-start; flex-direction: column; gap: 10px; }
+  .yq-season__grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .yq-season__card{ min-height: 0; padding: 16px 14px; }
+  .yq-season__go{ display: none; }
+}
+@media (max-width: 767.98px){
+  /* Mega: 2 cột danh sách thay vì 1 cột dài */
+  .yq-mega .row > [class*="col-"]:not(.d-none){ flex: 0 0 50%; max-width: 50%; }
+  .yq-mega__link{ font-size: 13.5px; padding: 7px 0; }
 }
 
 @media (max-width: 575.98px){
-  :root{ --yq-head-full: 66px; --yq-header-h: 66px; }
+  :root{ --yq-head-full: 110px; --yq-header-h: 110px; }  /* 66px hàng trên + 44px dải tab */
   .yq-header__top{ gap: 8px; }
   .yq-header__tools{ gap: 2px; }
   .yq-iconbtn{ width: 38px; height: 38px; }

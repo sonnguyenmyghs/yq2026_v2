@@ -163,8 +163,18 @@
     if (isOpen) closePanels(true); else openPanel($item);
   });
 
-  // Bàn phím: mở panel khi focus vào mục có panel
+  // Bàn phím: mở panel khi focus vào mục có panel.
+  // Bỏ qua focus do chạm/nhấn chuột (Android/desktop focus nút khi bấm) —
+  // nếu không, focusin mở rồi click ngay sau đó lại đóng panel.
+  var pointerFocus = false;
+  $(document).on('pointerdown mousedown touchstart', '.yq-nav__item--panel > .yq-nav__link', function () {
+    pointerFocus = true;
+    setTimeout(function () {
+      pointerFocus = false;
+    }, 600);
+  });
   $(document).on('focusin', '.yq-nav__item--panel > .yq-nav__link', function () {
+    if (pointerFocus) return;
     var $item = $(this).closest('.yq-nav__item');
     openPanel($item);
   });
