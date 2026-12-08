@@ -149,55 +149,8 @@
   /* ======================================================================
      7. Cart
      ====================================================================== */
-  YQ.initCart = function () {
-    // Toàn bộ markup (các dòng .yq-line, order summary, giỏ trống #cartEmpty) là HTML tĩnh trong cart.html
-    // — PHP in sẵn từ session. JS không dựng dòng nào: chỉ đổi text giá/tổng khi đổi số lượng,
-    // gỡ dòng có sẵn khi bấm X và bật khối giỏ trống khi hết dòng (demo, chưa gọi API).
-
-    /* Tính lại thành tiền mỗi dòng (data-price × số lượng) + subtotal/ship/thuế/tổng,
-       rồi chỉ đổi text / width trên các phần tử đã có. */
-    function recalc() {
-      var sub = 0;
-      $('#cartLines .yq-line').each(function () {
-        var qty = parseInt($(this).find('[data-qty-val]').text(), 10) || 0;
-        var line = (parseFloat($(this).attr('data-price')) || 0) * qty;
-        $(this).find('.yq-line__price').text(YQ.money(line));
-        sub += line;
-      });
-
-      var ship = (sub <= 0 || sub >= C.freeShippingThreshold) ? 0 : C.shipping;
-      var tax = sub * C.taxRate;
-      var toFree = Math.max(0, C.freeShippingThreshold - sub);
-
-      $('#cartSubtotal').text(YQ.money(sub));
-      $('#cartShipping').text(ship === 0 ? 'Free' : YQ.money(ship));
-      $('#cartTax').text(YQ.money(tax));
-      $('#cartTotal').text(YQ.money(sub + ship + tax));
-
-      // 2 note free ship loại trừ nhau
-      $('#cartToFree').text(YQ.money(toFree));
-      $('#cartShipBar').css('width', Math.min(100, (sub / C.freeShippingThreshold) * 100) + '%');
-      $('#cartShipNote').toggleClass('d-none', !(sub > 0 && toFree > 0));
-      $('#cartShipFree').toggleClass('d-none', !(sub > 0 && toFree === 0));
-
-      // Hết dòng -> ẩn layout, hiện khối giỏ trống
-      var empty = !$('#cartLines .yq-line').length;
-      $('#cartWrap').toggleClass('d-none', empty);
-      $('#cartEmpty').toggleClass('d-none', !empty);
-    }
-
-    $(document).on('yq:qty', '#cartWrap [data-qty]', recalc);   // stepper chung (app.js) đã đổi số
-    $(document).on('click', '#cartWrap [data-remove]', function () {
-      $(this).closest('.yq-line').remove();
-      recalc();
-      YQ.toast('Item removed');
-    });
-    $(document).on('click', '#cartClear', function () {
-      $('#cartLines .yq-line').remove();
-      recalc();
-      YQ.toast('Cart cleared');
-    });
-  };
+  /* Trang giỏ (cart.html) dùng markup cũ của backend + luồng cũ (form.form-cart, .btn-update):
+     xem assets/js/modules/cart-view.js (dùng chung demo + production). */
 
   /* ======================================================================
      8. Checkout (4 bước)

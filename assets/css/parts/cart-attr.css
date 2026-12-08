@@ -35,6 +35,7 @@
   margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--yq-muted);
 }
 .item--attri .viewcart--item--content > .name small{ font-size: 13px; color: var(--yq-ink-soft); }
+.item--attri .viewcart--item--content > .action{ display: none; }   /* bỏ nút Remove của option (2026-12-08) */
 .item--attri .action .btn{
   background: none; border: 0; padding: 0; min-width: 0; box-shadow: none;
   font-size: 12.5px; color: var(--yq-muted); text-decoration: underline; text-underline-offset: 3px;

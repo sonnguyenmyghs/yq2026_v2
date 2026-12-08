@@ -16,8 +16,8 @@
 <link href="assets/css/parts/buynow.css" rel="stylesheet">
 <link href="assets/css/parts/cart-anim.css" rel="stylesheet">
 <link href="assets/css/parts/account.css" rel="stylesheet">
-<link href="assets/css/parts/cart-giftwrap.css" rel="stylesheet">
 <link href="assets/css/parts/cart-attr.css" rel="stylesheet">
+<link href="assets/css/parts/cart-view.css" rel="stylesheet">
 </head>
 <body>
 
@@ -495,12 +495,11 @@
   </div>
 </section>
 
-<section style="padding-bottom:clamp(56px,8vw,104px)">
+<section class="yq-cartv" style="padding-bottom:clamp(56px,8vw,104px)">
   <div class="yq-container">
 
-    <!-- Giỏ trống (HTML tĩnh) — PHP bỏ class d-none + thêm d-none cho #cartWrap khi @totalItemsCart == 0.
-         Demo: JS cũng tự bật khối này khi xoá hết dòng / bấm Clear cart. -->
-    <div class="yq-panel yq-empty d-none" id="cartEmpty">
+    <!-- Giỏ trống: backend không in khối .check--cart nào -> CSS (cart-view.css, :has) tự hiện khối này và ẩn #cartWrap. -->
+    <div class="yq-panel yq-empty" id="cartEmpty">
       <div class="yq-empty__icon"><svg class="yq-i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
       <h3 class="yq-h3 mb-2">Your cart is empty</h3>
       <p class="yq-muted mb-4">Explore our cakes, hampers, and experiences.</p>
@@ -508,132 +507,135 @@
     </div>
 
     <div class="row g-4" id="cartWrap">
-      <!-- ========== DÒNG SẢN PHẨM (HTML tĩnh — PHP đổ từ session giỏ hàng) ==========
-           Biến PHP:
-             #cartLines              <- @foreach(cartItems as item) ... @endforeach  (mỗi item 1 .yq-line bên dưới)
-               .yq-line[data-key]    <- @item.key
-               .yq-line[data-product-id] <- @item.product_id   (có dòng 30607 = Gift Wrapping -> JS ẩn mọi nút "Add gift wrap")
-               .yq-line[data-price]  <- @item.unit_price   (đơn giá đã cộng phí add-on, số thô — JS dùng để tính lại thành tiền)
-               img                   <- @item.image  /  alt @item.name
-               .yq-line__title       <- @item.name
-               .yq-line__opt         <- @item.option_label  (+ " · @item.addon_label" nếu có)
-               [data-qty-val]        <- @item.qty   (backend thật có thể đổi thành <input name="cart[@item.key]">)
-               .yq-line__price       <- @item.total_format @_OLD_CURRENCY_BY_CART
-           JS không render lại các dòng: chỉ đổi số lượng, tính lại text giá và gỡ dòng khi bấm X. -->
-      <div class="col-lg-7 col-xl-8 mb-4 mb-lg-0">
-        <div class="yq-panel yq-panel--flush" id="cartLines">
-          <!-- @foreach(cartItems as item) -->
-          <div class="yq-line" data-product-id="signature-chocolate-cake" data-key="signature-chocolate-cake::medium" data-price="88">
-            <div class="yq-line__media yq-media"><img src="assets/img/p-chocolate-cake.jpg" alt="Signature Chocolate Cake" loading="lazy" decoding="async"></div>
-            <div class="flex-grow-1">
-              <div class="yq-line__title">Signature Chocolate Cake</div>
-              <div class="yq-line__opt">Medium · 1 kg</div>
-              <div class="yq-qty mt-3" data-qty data-min="1">
-                <button class="yq-qty__btn" type="button" data-step="-1" aria-label="Decrease"><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                <span class="yq-qty__val" data-qty-val>1</span>
-                <button class="yq-qty__btn" type="button" data-step="1" aria-label="Increase"><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="col-lg-8 mb-4 mb-lg-0">
+        <!-- ========== FORM GIỎ HÀNG — GIỮ Y TEMPLATE CŨ ==========
+             form.form-cart POST @_BASE/cart/?action=view + hidden pay_with + button.btn-update (action=update, ẩn).
+             Bên trong là HTML backend in sẵn (không sửa fragment):
+               card_item_by_product_type          -> mỗi loại sản phẩm 1 khối .check--cart (tiêu đề, tổng, nút Checkout riêng
+                                                     href @_BASE/cart/?action=checkout&product_type=@id)
+               card_item_by_product_type_single   -> mỗi món 1 .viewcart--item (input name="cart[ID]", link xoá ?action=delete&id=ID)
+               ..._single_list_att                -> option của món (.item--attri, cart-attr.js)
+             JS cart-view.js: +/- đổi số rồi bấm .btn-update (luồng cũ). Demo: chặn submit, tự tính lại tiền. -->
+        <form method="post" action="cart.html" class="form-cart">
+          <input type="hidden" name="pay_with" value="">
+          <button type="submit" name="action" value="update" class="btn-update " style="display: none;"></button>
+          <div class="container">
+            <div class="check--cart">
+              <div class="check--cart--header">
+                <h3>Ordering items</h3>
               </div>
-              <!-- Add gift wrap: bấm là addCart sản phẩm 30607 (không mở trang chi tiết); data-wrap-item = @item.name.
-                   Giỏ đã có 30607 -> không in nút (JS cũng tự ẩn). JS: modules/cart-giftwrap.js -->
-              <button class="yq-line__wrap" type="button" data-wrap-add data-wrap-pid="30607" data-wrap-item="Signature Chocolate Cake"><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Add gift wrap</span><small>+ SGD 8.00</small></button>
-            </div>
-            <div class="text-end">
-              <div class="yq-line__price">SGD 88.00</div>
-            </div>
-            <button class="yq-line__remove" type="button" data-remove aria-label="Remove"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          </div>
-          <!-- Option đã chọn của món phía trên: backend in template dùng chung card_item_by_product_type_single_list_att
-               NGAY SAU .yq-line (giữ nguyên markup cũ). CSS: parts/cart-attr.css — JS: modules/cart-attr.js tách nhãn / giá trị. -->
-          <div class="viewcart--item  item--attri item--have--note">
-            <div class="image text-center">|_</div>
-            <div class="viewcart--item--content">
-              <div class="name">
-                <p class="mb-0">
-                  Wine Selection: <small>  - Domaine Chifflet Saint Joseph 2023,  </small>Dessert: <small>  - Assorted Petit Fours,  </small>
-                </p>
-              </div>
-              <div class="price"></div>
-              <div class="number"></div>
-              <div class="amount"></div>
-              <div class="action">
-                <div class="">
-                  <a href="#">
-                    <button type="button" class="btn btn-danger btn-sm"><i class="ti-trash"></i></button>
-                  </a>
+              <div class="check--cart--body show" id="3">
+                <div class="viewcart--item">
+                  <div class="image">
+                    <img src="assets/img/o-festive.jpg" alt="Festive Bundle (Serves 4 persons)">
+                  </div>
+                  <div class="viewcart--item--content">
+                    <div class="name">
+                      <a href="product.html"> Festive Bundle (Serves 4 persons) </a>
+                      <small>Grand Hyatt Singapore</small>
+                    </div>
+                    <div class="price">
+                      388.00 SGD
+                    </div>
+                    <div class="number">
+                      <input type="number" min="1" class="form-control text-center cart_quantity  cart_quantity_product_type d-none" name="cart[23657]" value="1">
+                      <div class="qty btn--group--count">
+                        <span class="minus ">-</span>
+                        <input type="number" min="1" class="form-control text-center cart_quantity  cart_quantity_product_type" name="cart[23657]" value="1">
+                        <span class="plus ">+</span>
+                      </div>
+                    </div>
+                    <div class="amount">
+                      388.00 SGD
+                    </div>
+                    <div class="action">
+                      <a class="" href="cart.html?action=delete&amp;id=23657">
+                        <button type="button" class="btn btn-danger btn-sm"><i class="ti-trash"></i></button>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+                <div class="viewcart--item  item--attri item--have--note">
+                  <div class="image text-center">|_</div>
+                  <div class="viewcart--item--content">
+                    <div class="name">
+                      <p class="mb-0">
+                        Wine Selection: <small>  - Domaine Chifflet Saint Joseph 2023,  </small>Dessert: <small>  - Assorted Petit Fours,  </small>
+                      </p>
+                    </div>
+                    <div class="price"></div>
+                    <div class="number"></div>
+                    <div class="amount"></div>
+                    <div class="action">
+                      <div class="">
+                        <a href="#">
+                          <button type="button" class="btn btn-danger btn-sm"><i class="ti-trash"></i></button>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="viewcart--item">
+                  <div class="image">
+                    <img src="assets/img/shop/cake-chocolate-gold.jpg" alt="Signature Chocolate Cake">
+                  </div>
+                  <div class="viewcart--item--content">
+                    <div class="name">
+                      <a href="product.html"> Signature Chocolate Cake </a>
+                      <small>Grand Hyatt Singapore</small>
+                    </div>
+                    <div class="price">
+                      78.00 SGD
+                    </div>
+                    <div class="number">
+                      <input type="number" min="1" class="form-control text-center cart_quantity  cart_quantity_product_type d-none" name="cart[23110]" value="2">
+                      <div class="qty btn--group--count">
+                        <span class="minus ">-</span>
+                        <input type="number" min="1" class="form-control text-center cart_quantity  cart_quantity_product_type" name="cart[23110]" value="2">
+                        <span class="plus ">+</span>
+                      </div>
+                    </div>
+                    <div class="amount">
+                      156.00 SGD
+                    </div>
+                    <div class="action">
+                      <a class="" href="cart.html?action=delete&amp;id=23110">
+                        <button type="button" class="btn btn-danger btn-sm"><i class="ti-trash"></i></button>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="check--cart--total ">
+                  <span>Total </span>
+                  <strong>544.00 SGD</strong>
                 </div>
               </div>
-            </div>
-          </div>
-          <div class="yq-line" data-product-id="pantry-hamper" data-key="pantry-hamper::classic" data-price="68">
-            <div class="yq-line__media yq-media"><img src="assets/img/p-pantry-hamper.jpg" alt="Pantry Hamper" loading="lazy" decoding="async"></div>
-            <div class="flex-grow-1">
-              <div class="yq-line__title">Pantry Hamper</div>
-              <div class="yq-line__opt">Classic · Gift message card</div>
-              <div class="yq-qty mt-3" data-qty data-min="1">
-                <button class="yq-qty__btn" type="button" data-step="-1" aria-label="Decrease"><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-                <span class="yq-qty__val" data-qty-val>2</span>
-                <button class="yq-qty__btn" type="button" data-step="1" aria-label="Increase"><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              <div class="check--cart--footer" style="float: left;">
               </div>
-              <!-- Add gift wrap: bấm là addCart sản phẩm 30607 (không mở trang chi tiết); data-wrap-item = @item.name.
-                   Giỏ đã có 30607 -> không in nút (JS cũng tự ẩn). JS: modules/cart-giftwrap.js -->
-              <button class="yq-line__wrap" type="button" data-wrap-add data-wrap-pid="30607" data-wrap-item="Pantry Hamper"><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Add gift wrap</span><small>+ SGD 8.00</small></button>
+              <div class="check--cart--footer d-flex justify-content-end ">
+                <button class="btn btn-black btn--toggle--gitfbox btn-primary open--mi mr-2 d-none" data-mi="giftRules"> <span class="ti-gift mr-1"></span> Gift Alert</button>
+                <a value="checkout" href="checkout.html" class="btn btn-primary btn-black " style="width: 200px;">
+                  Checkout
+                </a>
+              </div>
             </div>
-            <div class="text-end">
-              <div class="yq-line__price">SGD 136.00</div>
-            </div>
-            <button class="yq-line__remove" type="button" data-remove aria-label="Remove"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
-          <!-- @endforeach -->
-        </div>
-        <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-3">
-          <a class="yq-link-arrow" href="shop.html"><svg class="yq-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg> Continue shopping</a>
-          <button class="yq-btn yq-btn--yqost yq-btn--sm" type="button" id="cartClear">Clear cart</button>
-        </div>
+        </form>
+        <a class="yq-link-arrow" href="shop.html"><svg class="yq-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg> Continue shopping</a>
       </div>
 
-      <!-- ========== ORDER SUMMARY (HTML tĩnh — PHP đổ từ session giỏ hàng) ==========
-           Biến PHP:
-             #cartSubtotal           <- @subTotalCart
-             #cartShipping           <- @shippingCart   (0 => "Free")
-             #cartTax                <- @taxCart
-             #cartTotal              <- @totalCostCart @_OLD_CURRENCY_BY_CART
-             #cartShipNote           <- còn thiếu tiền để free ship: ẩn bằng @hidden_ship_note
-               #cartToFree           <- @toFreeShippingCart
-               #cartShipBar          <- style="width:@freeShippingPercent%"
-             #cartShipFree           <- đã đủ free ship: ẩn bằng @hidden_ship_free  (2 note loại trừ nhau, ẩn bằng class d-none)
-           JS không render lại khối này — chỉ đổi text/width khi đổi số lượng hoặc xoá dòng (demo). -->
-      <div class="col-lg-5 col-xl-4">
-        <div class="yq-panel yq-sticky" id="cartSummary">
-          <h3 class="yq-serif mb-3" style="font-size:1.3rem">Order summary</h3>
-          <div class="yq-sum"><span>Subtotal</span><span class="yq-sum__val" id="cartSubtotal">SGD 224.00</span></div>
-          <div class="yq-sum"><span>Shipping</span><span class="yq-sum__val" id="cartShipping">SGD 15.00</span></div>
-          <div class="yq-sum"><span>Tax (9%)</span><span class="yq-sum__val" id="cartTax">SGD 20.16</span></div>
-          <div class="yq-sum yq-sum--total"><span>Total</span><span class="yq-sum__val" id="cartTotal">SGD 259.16</span></div>
-          <a class="yq-btn yq-btn--block mt-4" href="checkout.html">Proceed to checkout <svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></a>
-          <!-- Gửi kèm thiệp cho đơn hàng: sang trang personalise. href="personalise.html?from=cart" -->
-          <a class="yq-giftcta mt-3" href="personalise.html?from=cart">
-            <span class="yq-giftcta__icon"><svg class="yq-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span>
-            <span class="yq-giftcta__text">
-              <span class="yq-giftcta__t">Sending this as a gift?</span>
-              <span class="yq-giftcta__s">Add a personalised eCard or physical card</span>
-            </span>
-            <svg class="yq-i yq-giftcta__arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg>
-          </a>
-
-          <div class="yq-ship-note" id="cartShipNote"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
-            <div class="w-100">Add <span id="cartToFree">SGD 76.00</span> more for free shipping
-              <div class="yq-ship-bar"><i id="cartShipBar" style="width:75%"></i></div>
-            </div>
-          </div>
-          <div class="yq-ship-note d-none" id="cartShipFree"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg>
-            <div>You have unlocked free shipping.</div>
-          </div>
-
-          <div class="yq-trust mt-3 pt-3">
+      <!-- Cột phải: chữ tĩnh (không có số liệu — tổng tiền + Checkout nằm trong từng khối ở trên) -->
+      <div class="col-lg-4">
+        <aside class="yq-panel yq-sticky yq-cartv__aside">
+          <h3 class="yq-serif mb-3" style="font-size:1.3rem">Before you check out</h3>
+          <p class="yq-cartv__help mb-0">Choose delivery or self-collection, your preferred date and time, and add a gift message at checkout. Items of different types are checked out separately.</p>
+          <p class="yq-cartv__help mt-3 mb-0">Need a hand? Call <a href="tel:+6564167117">+65 6416 7117</a> or email <a href="mailto:theshop.sg@hyatt.com">theshop.sg@hyatt.com</a>.</p>
+          <div class="yq-trust">
             <span><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>Secure payment</span>
-            <span><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Same-day delivery</span>
+            <span><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Delivery or collection</span>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   </div>
@@ -830,13 +832,12 @@
 <script src="assets/js/modules/cart-anim.js"></script>
 <script src="assets/js/modules/add-to-cart.js"></script>
 <script src="assets/js/modules/account.js"></script>
-<script src="assets/js/modules/cart-giftwrap.js"></script>
+<script src="assets/js/modules/cart-view.js"></script>
 <script src="assets/js/modules/cart-attr.js"></script>
 <script>
   jQuery(function () {
     YQ.initHeader();
     YQ.initFooter();
-    YQ.initCart();
   });
 </script>
 </body>

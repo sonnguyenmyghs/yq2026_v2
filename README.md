@@ -32,7 +32,7 @@ python3 -m http.server 8000
 │                         4 màu The Shop, lời nhắn; xem trước thiệp + email voucher có đính kèm thiệp.
 │                         Form #yqPeForm: send_mode, add_card, qty + cards[1..10][rcp_name|rcp_email|banner|
 │                         banner_type|banner_file|colour|message|from_name] (JS: modules/personalise.js)
-├── cart.html             Giỏ hàng — line items, order summary, thanh free-shipping
+├── cart.html             Giỏ hàng — markup backend cũ (form.form-cart) + cart-view.js; production: cart-production.html
 ├── checkout.html         Checkout 4 bước: Information → Shipping → Payment → Review
 ├── checkout-v2.html      Checkout v2 một màn: banner ảnh, form + Self-Collection / Delivery
 │                         (chọn địa chỉ trên bản đồ, báo giá xe), Order Summary cột phải

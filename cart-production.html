@@ -1,0 +1,59 @@
+<!-- =====================================================================
+     VIEW CART — template PRODUCTION, thay cho template cart cũ (route /cart/?action=view)
+     Partial: layout của site đã in header, footer, jQuery, Bootstrap, style.css, #root[data-base].
+     Bản xem thử có dữ liệu mẫu: cart.html (repo yq2026).
+     Giữ y template cũ:
+       form.form-cart POST về /cart/?action=view, hidden pay_with, nút ẩn button.btn-update name=action value=update.
+       Bên trong form là HTML backend in sẵn, KHÔNG sửa fragment:
+         card_item_by_product_type, card_item_by_product_type_single, card_item_by_product_type_single_list_att.
+       Đổi số lượng: +/- đổi input cart[ID] rồi bấm .btn-update. Xoá: link GET ?action=delete&id=ID.
+     Đã bỏ khối style inline của template cũ (thay bằng parts/cart-view.css) và script cuối (thay bằng cart-view.js).
+     Giỏ trống: không có .check--cart nào -> CSS tự hiện #cartEmpty, ẩn #cartWrap.
+     ===================================================================== -->
+<link href="$_SKIN_NO_CDN/assets/css/parts/cart-attr.css?v1" rel="stylesheet">
+<link href="$_SKIN_NO_CDN/assets/css/parts/cart-view.css?v1" rel="stylesheet">
+
+<section class="yq-pagehead">
+  <div class="yq-container">
+    <h1 class="yq-serif">Your cart</h1>
+  </div>
+</section>
+
+<section class="yq-cartv" style="padding-bottom:clamp(56px,8vw,104px)">
+  <div class="yq-container">
+    <div class="yq-status-zone">{$status}</div>
+
+    <div class="yq-panel yq-empty" id="cartEmpty">
+      <div class="yq-empty__icon"><svg class="yq-i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></div>
+      <h3 class="yq-h3 mb-2">Your cart is empty</h3>
+      <p class="yq-muted mb-4">Explore our cakes, hampers, and experiences.</p>
+      <a class="yq-btn" href="$_BASE/shop">Continue shopping <svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></a>
+    </div>
+
+    <div class="row g-4" id="cartWrap">
+      <div class="col-lg-8 mb-4 mb-lg-0">
+        <form method="post" action="$_BASE/cart/?action=view" class="form-cart">
+          <input type="hidden" name="pay_with" value="">
+          <button type="submit" name="action" value="update" class="btn-update " style="display: none;"></button>
+          {$_htmlListCart}
+        </form>
+        <a class="yq-link-arrow" href="$_BASE/shop"><svg class="yq-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg> Continue shopping</a>
+      </div>
+
+      <div class="col-lg-4">
+        <aside class="yq-panel yq-sticky yq-cartv__aside">
+          <h3 class="yq-serif mb-3" style="font-size:1.3rem">Before you check out</h3>
+          <p class="yq-cartv__help mb-0">Choose delivery or self-collection, your preferred date and time, and add a gift message at checkout. Items of different types are checked out separately.</p>
+          <p class="yq-cartv__help mt-3 mb-0">Need a hand? Call <a href="tel:+6564167117">+65 6416 7117</a> or email <a href="mailto:theshop.sg@hyatt.com">theshop.sg@hyatt.com</a>.</p>
+          <div class="yq-trust">
+            <span><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg>Secure payment</span>
+            <span><svg class="yq-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Delivery or collection</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="$_SKIN_NO_CDN/assets/js/modules/cart-attr.js?v1"></script>
+<script src="$_SKIN_NO_CDN/assets/js/modules/cart-view.js?v1"></script>

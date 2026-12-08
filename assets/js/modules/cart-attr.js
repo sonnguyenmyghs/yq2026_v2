@@ -3,13 +3,12 @@
    Đoạn p trong .name có dạng: "Nhãn: " + small(" - giá trị, ") + "Nhãn 2: " + small(…) …
    Một nhãn có thể có nhiều small (chọn nhiều). JS tách thành:
      div.yq-attr > ul.yq-attr__list > li.yq-attr__row > span.yq-attr__k + span.yq-attr__v (1 hoặc nhiều)
-                 + a.yq-attr__remove (lấy href của link delete_attribute cũ)
+   Không có nút Remove cho option (user bỏ 2026-12-08) — link delete_attribute cũ vẫn nằm trong markup ẩn.
    Giữ nguyên markup cũ (ẩn bằng class is-yq) để backend/JS cũ không bị ảnh hưởng.
    An toàn cho template engine production: KHÔNG dùng ký tự đô-la, KHÔNG để cặp ngoặc nhọn
    mở/đóng trên cùng 1 dòng.
    ========================================================================== */
 jQuery(function () {
-    var ICON_X = '<svg class="yq-i" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
     function cleanLabel(s) {
         var t = jQuery.trim(s);
@@ -72,13 +71,6 @@ jQuery(function () {
         }
 
         var _box = jQuery('<div class="yq-attr"></div>').append(_list);
-        var href = _item.find('.action a').first().attr('href');
-        if (href) {
-            var _rm = jQuery('<a class="yq-attr__remove"></a>').attr('href', href)
-                .attr('title', 'Remove selected options').html(ICON_X + '<span>Remove</span>');
-            _box.append(_rm);
-        }
-
         _item.addClass('is-yq').append(_box);
     }
 

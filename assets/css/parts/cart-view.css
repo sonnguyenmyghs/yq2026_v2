@@ -1,0 +1,196 @@
+/* ==========================================================================
+   View cart (/cart/?action=view) — giao diện mới cho markup CŨ do backend in
+   Không sửa fragment backend: card_item_by_product_type (nhóm theo loại sản phẩm)
+   + card_item_by_product_type_single (từng món) + ..._single_list_att (option, xem cart-attr.css).
+     form.form-cart > .container > .check--cart
+       .check--cart--header h3
+       .check--cart--body > .viewcart--item ( .image img | .viewcart--item--content >
+            .name (a + small) · .price · .number (input.d-none + .qty.btn--group--count .minus input .plus)
+            · .amount · .action a[href=…action=delete…] > button.btn-danger > i.ti-trash )
+         + .check--cart--total (span + strong)
+       .check--cart--footer (rỗng, float:left inline) + .check--cart--footer.d-flex (Gift Alert d-none + Checkout)
+   JS: assets/js/modules/cart-view.js (luồng cũ: +/- đổi input rồi bấm .btn-update -> POST action=update).
+   ========================================================================== */
+
+/* Fragment nhóm có .container của Bootstrap — trang đã nằm trong .yq-container */
+.yq-cartv .form-cart > .container{ max-width: none; padding: 0; margin: 0; }
+
+/* ---------- Nhóm (mỗi loại sản phẩm 1 khối, có tổng + Checkout riêng) ---------- */
+.yq-cartv .check--cart{
+  margin: 0 0 24px; padding: 0; overflow: hidden;
+  background: var(--yq-paper); border: 1px solid var(--yq-line-soft);
+  border-radius: var(--yq-radius); box-shadow: var(--yq-shadow-sm);
+}
+.yq-cartv .check--cart--header{
+  padding: 18px 24px; background: transparent;
+  border-bottom: 1px solid var(--yq-line-soft);
+}
+.yq-cartv .check--cart--header h3{
+  margin: 0; font-family: var(--yq-serif); font-size: 1.3rem; color: var(--yq-ink);
+}
+.yq-cartv .check--cart--body{ padding: 0; background: transparent; }
+
+/* ---------- Dòng sản phẩm (cùng kích thước với .yq-line) ---------- */
+.yq-cartv .viewcart--item:not(.item--attri){
+  position: relative;
+  display: flex; align-items: center; gap: 18px;
+  margin: 0; padding: 20px 24px;
+  border-bottom: 1px solid var(--yq-line-soft);
+}
+.yq-cartv .viewcart--item:not(.item--attri) > .image{
+  width: 92px; height: 92px; flex: none; overflow: hidden;
+  border-radius: var(--yq-radius-sm); background: var(--yq-cream-2);
+}
+.yq-cartv .viewcart--item:not(.item--attri) > .image img{
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.yq-cartv .viewcart--item:not(.item--attri) > .viewcart--item--content{
+  flex: 1 1 auto; min-width: 0; width: auto;
+  display: grid; align-items: center; column-gap: 24px;
+  grid-template-columns: minmax(0, 1fr) auto 110px 30px;
+  grid-template-areas: "name number amount action" "price number amount action";
+}
+.yq-cartv .viewcart--item--content > .name{ grid-area: name; min-width: 0; }
+.yq-cartv .viewcart--item--content > .name a{
+  display: block; font-family: var(--yq-serif); font-size: 1.05rem; line-height: 1.35;
+  color: var(--yq-ink); text-decoration: none;
+}
+.yq-cartv .viewcart--item--content > .name a:hover{ color: var(--yq-gold-dark); }
+.yq-cartv .viewcart--item--content > .name small{
+  display: block; margin-top: 2px; font-size: 12.5px; color: var(--yq-muted);
+}
+.yq-cartv .viewcart--item:not(.item--attri) .viewcart--item--content > .price{
+  grid-area: price; align-self: start; margin-top: 4px;
+  font-size: 12.5px; color: var(--yq-muted); font-variant-numeric: tabular-nums;
+}
+.yq-cartv .viewcart--item:not(.item--attri) .viewcart--item--content > .price::after{ content: " each"; }
+.yq-cartv .viewcart--item--content > .number{ grid-area: number; }
+.yq-cartv .viewcart--item--content > .amount{
+  grid-area: amount; text-align: right; white-space: nowrap;
+  font-family: var(--yq-serif); font-size: 1.05rem; color: var(--yq-ink); font-variant-numeric: tabular-nums;
+}
+.yq-cartv .viewcart--item--content > .action{ grid-area: action; justify-self: end; }
+
+/* Bộ +/- cũ: .qty.btn--group--count > span.minus + input.cart_quantity + span.plus */
+.yq-cartv .btn--group--count{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0; border: 0; border-radius: 0;
+}
+.yq-cartv .btn--group--count .minus,
+.yq-cartv .btn--group--count .plus{
+  width: 38px; height: 38px; flex: none; cursor: pointer; user-select: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--yq-line); border-radius: 50%; background: var(--yq-paper);
+  color: var(--yq-ink); font: 300 20px/1 var(--yq-sans);
+  transition: background .2s var(--yq-ease), border-color .2s var(--yq-ease), color .2s var(--yq-ease);
+}
+.yq-cartv .btn--group--count .minus:hover,
+.yq-cartv .btn--group--count .plus:hover{ background: var(--yq-ink); border-color: var(--yq-ink); color: #fff; }
+.yq-cartv .btn--group--count .minus.is-min{ opacity: .4; pointer-events: none; }
+.yq-cartv .btn--group--count .cart_quantity{
+  width: 44px; height: 38px; padding: 0; border: 0; border-radius: 4px; box-shadow: none;
+  background: transparent; font: inherit; font-size: 15px; color: var(--yq-ink);
+  text-align: center; font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield; appearance: textfield;
+}
+.yq-cartv .btn--group--count .cart_quantity::-webkit-outer-spin-button,
+.yq-cartv .btn--group--count .cart_quantity::-webkit-inner-spin-button{ -webkit-appearance: none; margin: 0; }
+.yq-cartv .btn--group--count .cart_quantity:focus{ outline: 1px solid var(--yq-gold); outline-offset: 2px; }
+
+/* Nút xoá cũ (button.btn-danger > i.ti-trash) -> nút X tròn giống .yq-line__remove */
+.yq-cartv .viewcart--item:not(.item--attri) .action a{ display: inline-flex; text-decoration: none; }
+.yq-cartv .viewcart--item:not(.item--attri) .action .btn{
+  width: 30px; height: 30px; min-width: 0; padding: 0; border: 0; border-radius: 50%; box-shadow: none;
+  background: transparent; color: var(--yq-muted);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .2s var(--yq-ease), color .2s var(--yq-ease);
+}
+.yq-cartv .viewcart--item:not(.item--attri) .action .btn i{ display: none; }
+.yq-cartv .viewcart--item:not(.item--attri) .action .btn::before{
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.yq-cartv .viewcart--item:not(.item--attri) .action .btn:hover,
+.yq-cartv .viewcart--item:not(.item--attri) .action .btn:focus-visible{ background: #F6EAEA; color: #B4453C; }
+
+
+/* Option của món (cart-attr.css viết cho .yq-panel) — cùng thụt lề, dính liền món phía trên */
+.yq-cartv .viewcart--item:has(+ .item--attri){ border-bottom: 0; padding-bottom: 14px; }
+.yq-cartv .viewcart--item.item--attri{
+  position: relative; display: flex; align-items: flex-start; gap: 12px;
+  margin: 0; padding: 0 24px 20px 134px;
+  border-bottom: 1px solid var(--yq-line-soft);
+  background: transparent; box-shadow: none; border-radius: 0;
+}
+
+/* ---------- Tổng + Checkout của nhóm ---------- */
+.yq-cartv .check--cart--total{
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin: 0; padding: 18px 24px 4px; border-top: 1px solid var(--yq-line);
+  font-family: var(--yq-serif); font-size: 1.15rem; color: var(--yq-ink);
+}
+.yq-cartv .check--cart--total span{ width: auto; }
+.yq-cartv .check--cart--total strong{
+  width: auto; display: block; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.yq-cartv .check--cart--footer{ float: none !important; padding: 0; text-align: right; }
+.yq-cartv .check--cart--footer.d-flex{ padding: 14px 24px 24px; gap: 10px; flex-wrap: wrap; }
+.yq-cartv .check--cart--footer .btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 200px; padding: 14px 28px; margin: 0;
+  border: 1px solid var(--yq-ink); border-radius: var(--yq-radius-pill);
+  background: var(--yq-ink); color: #fff; box-shadow: none;
+  font-family: var(--yq-sans); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  transition: background .25s var(--yq-ease), border-color .25s var(--yq-ease), color .25s var(--yq-ease);
+}
+.yq-cartv .check--cart--footer .btn:hover,
+.yq-cartv .check--cart--footer .btn:focus-visible{ background: var(--yq-gold-dark); border-color: var(--yq-gold-dark); color: #fff; }
+.yq-cartv .check--cart--footer .btn--toggle--gitfbox:not(.d-none){
+  background: var(--yq-paper); color: var(--yq-ink); border-color: var(--yq-line);
+}
+.yq-cartv .check--cart--footer a.btn::after{
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15'/%3E%3Cpolyline points='13 6 19 12 13 18'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15'/%3E%3Cpolyline points='13 6 19 12 13 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---------- Đang gửi cập nhật số lượng / xoá (cart-view.js thêm .is-busy) ---------- */
+.yq-cartv .form-cart.is-busy .check--cart{ opacity: .6; pointer-events: none; transition: opacity .2s; }
+.yq-cartv .viewcart--item.is-removing{ opacity: .4; pointer-events: none; }
+
+/* ---------- Giỏ trống: backend không in .check--cart nào ---------- */
+.yq-cartv:has(.check--cart) #cartEmpty{ display: none !important; }
+.yq-cartv:not(:has(.check--cart)) #cartWrap{ display: none !important; }
+
+/* ---------- Cột phải ---------- */
+.yq-cartv__aside .yq-trust{ margin-top: 18px; }
+.yq-cartv__help{ font-size: 13.5px; color: var(--yq-body); line-height: 1.7; }
+.yq-cartv__help a{ color: var(--yq-ink); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 767.98px){
+  .yq-cartv .check--cart--header,
+  .yq-cartv .viewcart--item:not(.item--attri){ padding-left: 16px; padding-right: 16px; }
+  .yq-cartv .viewcart--item:not(.item--attri){ align-items: flex-start; gap: 14px; flex-wrap: nowrap; }
+  .yq-cartv .viewcart--item:not(.item--attri) > .image{ width: 76px; height: 76px; }
+  .yq-cartv .viewcart--item:not(.item--attri) > .viewcart--item--content{
+    display: grid; row-gap: 10px; column-gap: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name name" "price price" "number amount";
+    padding-right: 26px;                     /* chừa chỗ nút X góc phải */
+  }
+  .yq-cartv .viewcart--item:not(.item--attri) .viewcart--item--content > .price{ margin-top: -6px; }
+  .yq-cartv .viewcart--item:not(.item--attri) .viewcart--item--content > .action{
+    position: absolute; top: 12px; right: 8px; display: block;
+  }
+  .yq-cartv .btn--group--count{ gap: 4px; }
+  .yq-cartv .btn--group--count .minus,
+  .yq-cartv .btn--group--count .plus{ width: 32px; height: 32px; font-size: 18px; }
+  .yq-cartv .btn--group--count .cart_quantity{ width: 34px; height: 32px; font-size: 14px; }
+  .yq-cartv .viewcart--item--content > .amount{ align-self: center; font-size: .98rem; }
+  .yq-cartv .viewcart--item.item--attri{ padding: 0 16px 16px; }
+  .yq-cartv .check--cart--total{ padding: 16px 16px 4px; }
+  .yq-cartv .check--cart--footer.d-flex{ padding: 12px 16px 18px; }
+  .yq-cartv .check--cart--footer .btn{ width: 100% !important; min-width: 0; }
+}
