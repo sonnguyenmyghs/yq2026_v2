@@ -1,0 +1,106 @@
+<!-- =====================================================================
+     CONTACT — template PRODUCTION, thay cho old/page_contact.html
+     Partial: layout của site đã in header, footer, jQuery, Bootstrap, style.css, account-production.js.
+     Bản xem thử có dữ liệu mẫu: contact.html (repo yq2026).
+     Giữ như template cũ:
+       status, form POST về chính trang này: token, contact[email] #email, contact[name] #full_name,
+       contact[subject] #subject, contact[message] #message (giá trị cũ contact.*, placeholder lang.*).
+       Reach us: lang.contact_add, hotel_info.phone, lang.contact_page_mobile, hotel_info.email.
+       Bản đồ: Google Maps API + public/gmaps/gmaps.js, input .lat / .lng (lang.contact_lat / contact_lang),
+       lang.contact_info_pin; không có toạ độ thì geocode hotelContactInfo.address.
+     JS assets/js/modules/contact.js: kiểm tra form trước khi gửi + vẽ bản đồ (thay script inline cũ).
+     ===================================================================== -->
+<link href="$_SKIN_NO_CDN/assets/css/parts/status.css?v1" rel="stylesheet">
+<link href="$_SKIN_NO_CDN/assets/css/parts/contact.css?v1" rel="stylesheet">
+
+<section class="yq-pagehead">
+  <div class="yq-container">
+    <div class="yq-eyebrow yq-eyebrow--gold">Help &amp; Info</div>
+    <h1 class="yq-serif">Contact Us</h1>
+    <p class="yq-lead mb-0">Questions about an order, a special request or a gift? Our team at The Shop is happy to help.</p>
+  </div>
+</section>
+
+<section class="yq-ct">
+  <div class="yq-container">
+    <div class="yq-status-zone">{$status}</div>
+    <div class="yq-ct__grid">
+
+      <!-- Send a message -->
+      <div class="yq-panel">
+        <h2 class="yq-ct__title">Send a message</h2>
+        <p class="yq-ct__sub">Fill in the form and we will get back to you within one working day.</p>
+        <div class="contact--form">
+          <form class="yq-ct__form" id="ctForm" method="post" novalidate>
+            <input type="hidden" name="token" value="{$token}" />
+            <div class="yq-ct__row">
+              <div class="form-group">
+                <label class="form-label yq-auth__label" for="email">{$lang['email']}<span class="yq-ct__req">*</span></label>
+                <input id="email" class="form-control yq-input" type="email" name="contact[email]" placeholder="{$lang['email']}" value="{$contact['email']}" autocomplete="email">
+                <div class="yq-error" data-err-for="email"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label yq-auth__label" for="full_name">{$lang['name']}<span class="yq-ct__req">*</span></label>
+                <input id="full_name" type="text" class="form-control yq-input" name="contact[name]" placeholder="{$lang['name']}" value="{$contact['name']}" autocomplete="name">
+                <div class="yq-error" data-err-for="full_name"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label yq-auth__label" for="subject">{$lang['subject']}</label>
+              <input id="subject" class="form-control yq-input" type="text" name="contact[subject]" placeholder="{$lang['subject']}" value="{$contact['subject']}">
+            </div>
+            <div class="form-group">
+              <label class="form-label yq-auth__label" for="message">Message<span class="yq-ct__req">*</span></label>
+              <textarea rows="5" name="contact[message]" id="message" class="form-control yq-input" placeholder="Message">{$contact['message']}</textarea>
+              <div class="yq-error" data-err-for="message"></div>
+            </div>
+            <div class="yq-ct__actions">
+              <button class="btn btn-primary yq-btn yq-ct__submit" type="submit">Send message <svg class="yq-i yq-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></button>
+              <p class="yq-ct__note"><span class="yq-ct__req">*</span> Required fields</p>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Reach us -->
+      <aside class="yq-ct__aside">
+        <div class="yq-panel yq-ct__info">
+          <h2 class="yq-ct__title">Reach us</h2>
+          <p class="yq-ct__sub">The Shop, Lobby Level, Grand Hyatt Singapore.</p>
+          <address class="contact--address">
+            <div class="yq-ct__item">
+              <span class="yq-ct__ico"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+              <div><span class="yq-ct__label">Address</span><div class="yq-ct__val yq-ct__raw">{$lang['contact_add']}</div></div>
+            </div>
+            <div class="yq-ct__item">
+              <span class="yq-ct__ico"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z"/></svg></span>
+              <div><span class="yq-ct__label">Tel</span><div class="yq-ct__val">{$hotel_info['phone']}</div></div>
+            </div>
+            <div class="yq-ct__val yq-ct__raw yq-ct__item">{$lang['contact_page_mobile']}</div>
+            <div class="yq-ct__item">
+              <span class="yq-ct__ico"><svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m3.8 7 8.2 6 8.2-6"/></svg></span>
+              <div><span class="yq-ct__label">Email</span><div class="yq-ct__val">{$hotel_info['email']}</div></div>
+            </div>
+          </address>
+        </div>
+        <div class="yq-panel yq-ct__info">
+          <h2 class="yq-ct__title">Looking for answers?</h2>
+          <p class="yq-ct__sub mb-3">Ordering, delivery, self-collection and payment are covered in our FAQs.</p>
+          <a class="yq-link-arrow" href="$_BASE/faq">Read the FAQs <svg class="yq-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg></a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bản đồ (contact.js vẽ bằng GMaps) -->
+    <div class="yq-ct__map">
+      <div id="gmap" data-icon="$_SKIN_NO_CDN/images/icons/pin_shadow.png" data-pin-title="{$setup_homepage['maps']['title']}" data-name="{$hotel_info['name']}" data-address="{$hotelContactInfo['address']}"></div>
+    </div>
+    <input type="hidden" class="lat" value="{$lang['contact_lat']}">
+    <input type="hidden" class="lng" value="{$lang['contact_lang']}">
+    {$lang['contact_info_pin']}
+  </div>
+</section>
+
+<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCM6PUyTRY0bDv5AYZhsD8Mc2HVR5RDFA8"></script>
+<script type="text/javascript" src="$_SKIN_NO_CDN/public/gmaps/gmaps.js"></script>
+<script src="$_SKIN_NO_CDN/assets/js/modules/contact.js?v1"></script>
