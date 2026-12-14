@@ -49,6 +49,8 @@ python3 -m http.server 8000
 ├── faq.html              FAQs (accordion theo nhóm: ordering, self-collection, delivery…)
 ├── contact.html          Contact Us — form Send a message (POST contact[email|name|subject|message]), Reach us, bản đồ
 │                         Production: contact-production.html (thay old/page_contact.html; CSS parts/contact.css, JS modules/contact.js)
+├── age-gate-production.html  Popup xác nhận 18+ cho danh mục rượu (partial layout; demo: shop.html?cat=beverages;
+│                         CSS parts/age-gate.css, JS modules/age-gate.js, cookie yq_age_ok)
 ├── returns.html          Returns Policy
 ├── terms.html            Terms & Conditions (+ Self-Collection, Delivery)
 ├── privacy.html          Privacy Policy (link Hyatt + OneTrust)
