@@ -194,3 +194,119 @@
   .yq-cartv .check--cart--footer.d-flex{ padding: 12px 16px 18px; }
   .yq-cartv .check--cart--footer .btn{ width: 100% !important; min-width: 0; }
 }
+
+/* ==========================================================================
+   Gợi ý mua kèm (cross-sell) — section.yq-reco dưới giỏ hàng
+   Bố cục "editorial": cột giới thiệu (eyebrow, tiêu đề serif, 1 câu, Shop all) + lưới món gọn 2 cột.
+   Mỗi món: ảnh vuông, danh mục, tên, giá, nút tròn 44px (+ thêm / -> chọn option / ✓ đã thêm).
+   Nhẹ hơn nút Checkout (nút chính duy nhất của trang). Điện thoại: xếp dọc, KHÔNG cuộn ngang.
+   Backend in các article.yq-reco__item (fragment backend-templates/cart_recommend_single.html);
+   không có món nào -> ẩn cả khối. Nút .addToCart dùng add-to-cart.js; trong [data-yq-reload-cart]
+   nên thêm xong tải lại trang giỏ (production), demo đổi nút thành ✓.
+   ========================================================================== */
+.yq-reco{
+  margin-top: clamp(40px,6vw,64px);
+  display: grid; grid-template-columns: minmax(220px, 300px) minmax(0,1fr);
+  background: var(--yq-paper); border: 1px solid var(--yq-line-soft);
+  border-radius: var(--yq-radius); box-shadow: var(--yq-shadow-sm); overflow: hidden;
+}
+.yq-reco:not(:has(.yq-reco__item)){ display: none; }
+
+/* Cột giới thiệu */
+.yq-reco__intro{
+  position: relative; display: flex; flex-direction: column; align-items: flex-start;
+  padding: clamp(24px,3vw,40px); background: var(--yq-gold-soft);
+}
+.yq-reco__intro::before{               /* vạch brass mảnh, điểm nhấn kiểu thiệp */
+  content: ""; width: 36px; height: 1px; background: var(--yq-gold); margin-bottom: 18px;
+}
+.yq-reco__intro .yq-eyebrow{ margin-bottom: 10px; color: var(--yq-gold-dark); }
+.yq-reco__title{
+  font-family: var(--yq-serif); font-size: clamp(1.4rem,2.2vw,1.75rem); line-height: 1.2;
+  margin: 0 0 10px; color: var(--yq-ink); text-wrap: balance;
+}
+.yq-reco__lead{ font-size: 14px; line-height: 1.6; color: var(--yq-body); margin: 0 0 20px; max-width: 30ch; }
+.yq-reco__intro .yq-link-arrow{ margin-top: auto; }
+
+/* Chữ đầu khối: bản "default" (trung tính — giỏ luôn có cả voucher lẫn food) + bản "empty" khi giỏ trống
+   (không có .check--cart), CSS tự đổi, backend không cần làm gì. display: contents để giữ bố cục cột giới thiệu. */
+.yq-reco__copy{ display: none; }
+.yq-reco__copy[data-ctx="default"]{ display: contents; }
+.yq-cartv:not(:has(.check--cart)) .yq-reco .yq-reco__copy[data-ctx="default"]{ display: none; }
+.yq-cartv:not(:has(.check--cart)) .yq-reco .yq-reco__copy[data-ctx="empty"]{ display: contents; }
+
+/* Danh sách món */
+.yq-reco__list{
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px; padding: clamp(16px,2vw,24px); align-content: center;
+}
+.yq-reco__item{
+  position: relative; display: grid; grid-template-columns: 88px minmax(0,1fr) auto;
+  align-items: center; gap: 16px; padding: 12px 14px 12px 12px;
+  background: var(--yq-cream); border: 1px solid transparent; border-radius: var(--yq-radius-sm);
+  transition: background-color .2s var(--yq-ease), border-color .2s var(--yq-ease);
+}
+.yq-reco__item:hover{ background: var(--yq-paper); border-color: var(--yq-line); }
+.yq-reco__media{
+  display: block; width: 88px; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--yq-line-soft);
+}
+.yq-reco__media img{ width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--yq-ease); }
+.yq-reco__item:hover .yq-reco__media img{ transform: scale(1.05); }
+.yq-reco__body{ min-width: 0; }
+.yq-reco__cat{
+  font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--yq-gold-dark); margin-bottom: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.yq-reco__name{ font-family: var(--yq-serif); font-size: 1rem; line-height: 1.3; margin: 0 0 6px; }
+.yq-reco__name a{ color: var(--yq-ink); text-decoration: none; }
+.yq-reco__name a:hover{ color: var(--yq-gold-dark); }
+.yq-reco__price{ font-size: 14px; font-weight: 600; color: var(--yq-ink); font-variant-numeric: tabular-nums; }
+.yq-reco__price small{ font-weight: 400; color: var(--yq-body); margin-right: 4px; }
+/* Món có option: thêm gợi ý chữ (màu không phải tín hiệu duy nhất) */
+.yq-reco__item:has([data-var="1"]) .yq-reco__price::after{
+  content: "Choose options"; display: block; margin-top: 2px; font-weight: 400; font-size: 12.5px; color: var(--yq-body);
+}
+
+/* Nút tròn 44px — phụ so với Checkout */
+.yq-reco__add.yq-btn{
+  --btn-bg: var(--yq-paper); --btn-fg: var(--yq-ink); --btn-bd: rgba(23,22,19,.22);
+  width: 44px; height: 44px; padding: 0; border-radius: 50%; justify-content: center; flex: none;
+  touch-action: manipulation;
+}
+.yq-reco__add.yq-btn:hover{ --btn-bg: var(--yq-ink); --btn-fg: #fff; --btn-bd: var(--yq-ink); transform: none; box-shadow: none; }
+.yq-reco__add .yq-reco__ico-opt, .yq-reco__add .yq-reco__ico-done, .yq-reco__lbl--opt, .yq-reco__lbl--done{ display: none; }
+.yq-reco__add[data-var="1"] .yq-reco__ico-add, .yq-reco__add[data-var="1"] .yq-reco__lbl--add{ display: none; }
+.yq-reco__add[data-var="1"] .yq-reco__ico-opt{ display: block; }
+.yq-reco__add[data-var="1"] .yq-reco__lbl--opt{ display: inline; }
+.yq-reco__add.is-added{ --btn-bg: var(--yq-gold); --btn-fg: #fff; --btn-bd: var(--yq-gold); pointer-events: none; }
+.yq-reco__add.is-added .yq-reco__ico-add, .yq-reco__add.is-added .yq-reco__lbl--add{ display: none; }
+.yq-reco__add.is-added .yq-reco__ico-done{ display: block; }
+.yq-reco__add.is-added .yq-reco__lbl--done{ display: inline; }
+
+/* Focus bàn phím */
+.yq-reco a:focus-visible, .yq-reco__add:focus-visible{
+  outline: 2px solid var(--yq-gold-dark); outline-offset: 3px; border-radius: 4px;
+}
+.yq-reco__add:focus-visible{ border-radius: 50%; }
+
+/* Tablet: giới thiệu nằm trên, lưới 2 cột */
+@media (max-width: 991.98px){
+  .yq-reco{ grid-template-columns: 1fr; }
+  .yq-reco__intro{ flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+  .yq-reco__intro::before{ flex-basis: 100%; width: 36px; flex-grow: 0; margin-bottom: 14px; }
+  .yq-reco__intro .yq-eyebrow{ flex-basis: 100%; }
+  .yq-reco__title{ margin-bottom: 6px; }
+  .yq-reco__lead{ flex-basis: 100%; max-width: none; margin-bottom: 12px; }
+  .yq-reco__intro .yq-link-arrow{ margin-top: 0; }
+}
+/* Điện thoại: 1 cột, xếp dọc */
+@media (max-width: 575.98px){
+  .yq-reco__list{ grid-template-columns: 1fr; padding: 12px; gap: 10px; }
+  .yq-reco__item{ grid-template-columns: 72px minmax(0,1fr) auto; gap: 12px; padding: 10px 12px 10px 10px; }
+  .yq-reco__media{ width: 72px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .yq-reco__item, .yq-reco__media img{ transition: none; }
+  .yq-reco__item:hover .yq-reco__media img{ transform: none; }
+}

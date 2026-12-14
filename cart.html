@@ -638,6 +638,66 @@
         </aside>
       </div>
     </div>
+
+    <!-- ========== GỢI Ý MUA KÈM (cross-sell) ==========
+         Backend in @_htmlCartRecommend vào .yq-reco__list: mỗi món 1 fragment backend-templates/cart_recommend_single.html
+         (4 món, bỏ món đã có trong giỏ). Không có món nào -> CSS ẩn cả khối. Hiện cả khi giỏ trống.
+         Nút tròn .addToCart (add-to-cart.js, data-page="1"): data-var="1" -> icon mũi tên, sang trang chi tiết chọn option.
+         Nằm trong data-yq-reload-cart -> production thêm xong tải lại trang giỏ; demo đổi nút thành dấu tick.
+         Chữ đầu khối trung tính (giỏ luôn có cả khối voucher lẫn food). Giỏ trống (không có .check--cart) CSS tự đổi sang bản "empty". -->
+    <section class="yq-reco" data-yq-reload-cart aria-label="Recommended products">
+      <div class="yq-reco__intro">
+        <div class="yq-reco__copy" data-ctx="default">
+          <div class="yq-eyebrow yq-eyebrow--gold">Before you check out</div>
+          <h2 class="yq-reco__title">You may also like</h2>
+          <p class="yq-reco__lead">More favourites from The Shop — treats, gifts and experiences.</p>
+        </div>
+        <div class="yq-reco__copy" data-ctx="empty">
+          <div class="yq-eyebrow yq-eyebrow--gold">Start here</div>
+          <h2 class="yq-reco__title">Guest favourites</h2>
+          <p class="yq-reco__lead">Our most-loved cakes, hampers and experiences.</p>
+        </div>
+        <a class="yq-link-arrow" href="shop.html">Shop all <svg class="yq-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></a>
+      </div>
+      <div class="yq-reco__list">
+        <article class="yq-reco__item">
+          <a class="yq-reco__media" href="product.html?id=grand-pralines" tabindex="-1" aria-hidden="true"><img src="assets/img/shop/pralines-25.jpg" alt="" width="176" height="176" loading="lazy" decoding="async"></a>
+          <div class="yq-reco__body">
+            <div class="yq-reco__cat">Cakes &amp; Pastries</div>
+            <h3 class="yq-reco__name"><a href="product.html?id=grand-pralines">Grand Pralines Collection</a></h3>
+            <div class="yq-reco__price"><small>From</small>SGD&nbsp;58</div>
+          </div>
+          <button class="yq-btn yq-reco__add addToCart" type="button" data-page="1" data-productid="grand-pralines" data-quantity="1" data-attribute="1" data-go="1" data-var="1"><svg class="yq-i yq-reco__ico-add" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="yq-i yq-reco__ico-opt" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg><svg class="yq-i yq-reco__ico-done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg><span class="visually-hidden yq-reco__lbl--add">Add to cart: Grand Pralines Collection</span><span class="visually-hidden yq-reco__lbl--opt">Choose options: Grand Pralines Collection</span><span class="visually-hidden yq-reco__lbl--done">Added to cart: Grand Pralines Collection</span></button>
+        </article>
+        <article class="yq-reco__item">
+          <a class="yq-reco__media" href="product.html?id=gh-champagne-brut" tabindex="-1" aria-hidden="true"><img src="assets/img/p-champagne.jpg" alt="" width="176" height="176" loading="lazy" decoding="async"></a>
+          <div class="yq-reco__body">
+            <div class="yq-reco__cat">Wine &amp; Champagne</div>
+            <h3 class="yq-reco__name"><a href="product.html?id=gh-champagne-brut">Grand Hyatt Champagne Brut</a></h3>
+            <div class="yq-reco__price"><small>From</small>SGD&nbsp;128</div>
+          </div>
+          <button class="yq-btn yq-reco__add addToCart" type="button" data-page="1" data-productid="gh-champagne-brut" data-quantity="1" data-attribute="1" data-go="1" data-var="0"><svg class="yq-i yq-reco__ico-add" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="yq-i yq-reco__ico-opt" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg><svg class="yq-i yq-reco__ico-done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg><span class="visually-hidden yq-reco__lbl--add">Add to cart: Grand Hyatt Champagne Brut</span><span class="visually-hidden yq-reco__lbl--opt">Choose options: Grand Hyatt Champagne Brut</span><span class="visually-hidden yq-reco__lbl--done">Added to cart: Grand Hyatt Champagne Brut</span></button>
+        </article>
+        <article class="yq-reco__item">
+          <a class="yq-reco__media" href="product.html?id=artisan-cookie-box" tabindex="-1" aria-hidden="true"><img src="assets/img/p-cookies.jpg" alt="" width="176" height="176" loading="lazy" decoding="async"></a>
+          <div class="yq-reco__body">
+            <div class="yq-reco__cat">Cakes &amp; Pastries</div>
+            <h3 class="yq-reco__name"><a href="product.html?id=artisan-cookie-box">Artisan Cookie Box</a></h3>
+            <div class="yq-reco__price"><small>From</small>SGD&nbsp;48</div>
+          </div>
+          <button class="yq-btn yq-reco__add addToCart" type="button" data-page="1" data-productid="artisan-cookie-box" data-quantity="1" data-attribute="1" data-go="1" data-var="0"><svg class="yq-i yq-reco__ico-add" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="yq-i yq-reco__ico-opt" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg><svg class="yq-i yq-reco__ico-done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg><span class="visually-hidden yq-reco__lbl--add">Add to cart: Artisan Cookie Box</span><span class="visually-hidden yq-reco__lbl--opt">Choose options: Artisan Cookie Box</span><span class="visually-hidden yq-reco__lbl--done">Added to cart: Artisan Cookie Box</span></button>
+        </article>
+        <article class="yq-reco__item">
+          <a class="yq-reco__media" href="product.html?id=grand-dining-voucher" tabindex="-1" aria-hidden="true"><img src="assets/img/p-dining-voucher.jpg" alt="" width="176" height="176" loading="lazy" decoding="async"></a>
+          <div class="yq-reco__body">
+            <div class="yq-reco__cat">Dining Vouchers</div>
+            <h3 class="yq-reco__name"><a href="product.html?id=grand-dining-voucher">Grand Dining Voucher</a></h3>
+            <div class="yq-reco__price"><small>From</small>SGD&nbsp;100</div>
+          </div>
+          <button class="yq-btn yq-reco__add addToCart" type="button" data-page="1" data-productid="grand-dining-voucher" data-quantity="1" data-attribute="1" data-go="1" data-var="1"><svg class="yq-i yq-reco__ico-add" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><svg class="yq-i yq-reco__ico-opt" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg><svg class="yq-i yq-reco__ico-done" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 12.5 9.5 18 20 6.5"/></svg><span class="visually-hidden yq-reco__lbl--add">Add to cart: Grand Dining Voucher</span><span class="visually-hidden yq-reco__lbl--opt">Choose options: Grand Dining Voucher</span><span class="visually-hidden yq-reco__lbl--done">Added to cart: Grand Dining Voucher</span></button>
+        </article>
+      </div>
+    </section>
   </div>
 </section>
 

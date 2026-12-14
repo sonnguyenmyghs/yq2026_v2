@@ -16,6 +16,9 @@
         imageAnimation() dùng hiệu ứng bay vào giỏ của cart-anim.js, tới nơi thì mở sidebar.
      3. Không có <span id="root" data-base="..."> (bản demo HTML) thì thêm vào giỏ
         demo YQ.cart (localStorage) thay cho AJAX — xem addCartDemo().
+     4. Nút nằm trong [data-yq-reload-cart] (khối gợi ý mua kèm ở trang giỏ): hiện spinner,
+        thêm xong tải lại /cart/?action=view để món mới hiện trong form giỏ (không mở sidebar).
+        Bản demo: chỉ đổi nút thành "Added".
    ========================================================================== */
 $(function () {
 
@@ -118,8 +121,10 @@ $(function () {
             var __amount = $('.redeem_attreibute option:selected').attr('data-amount');
         }
 
-        if (_this.data('buynow') == '1') {
-            _this.addClass('is-buying');           // spinner trên nút Buy Now
+        var reloadCart = _this.closest('[data-yq-reload-cart]').length > 0;
+
+        if (_this.data('buynow') == '1' || reloadCart) {
+            _this.addClass('is-buying');           // spinner trên nút Buy Now / nút gợi ý ở trang giỏ
         }
 
         if (isDemo) {
@@ -162,7 +167,7 @@ $(function () {
                     }
                 }
 
-                if (_this.data('buynow') == '1') {
+                if (_this.data('buynow') == '1' || reloadCart) {
                     window.location.href = baseUrl + '/cart/?action=view';
                     return;
                 }
@@ -199,6 +204,13 @@ $(function () {
 
         if (button.data('buynow') == '1') {
             setTimeout(function () { window.location.href = 'checkout.html'; }, 400);
+            return;
+        }
+
+        // khối gợi ý ở trang giỏ: giỏ demo là HTML tĩnh nên chỉ đổi nút thành "Added"
+        if (button.closest('[data-yq-reload-cart]').length) {
+            button.removeClass('is-buying').addClass('is-added');
+            YQ.toast(product.name + ' added to cart');
             return;
         }
 

@@ -9,6 +9,9 @@
        Đổi số lượng: +/- đổi input cart[ID] rồi bấm .btn-update. Xoá: link GET ?action=delete&id=ID.
      Đã bỏ khối style inline của template cũ (thay bằng parts/cart-view.css) và script cuối (thay bằng cart-view.js).
      Giỏ trống: không có .check--cart nào -> CSS tự hiện #cartEmpty, ẩn #cartWrap.
+     Gợi ý mua kèm (section.yq-reco): biến _htmlCartRecommend = các fragment backend-templates/cart_recommend_single.html
+       (4 món, bỏ món đã có trong giỏ, rỗng thì CSS ẩn khối). Nút .addToCart do add-to-cart.js của layout xử lý,
+       thêm xong tải lại trang giỏ. Cần buynow.css (spinner is-buying) trong layout.
      ===================================================================== -->
 <link href="$_SKIN_NO_CDN/assets/css/parts/cart-attr.css?v1" rel="stylesheet">
 <link href="$_SKIN_NO_CDN/assets/css/parts/cart-view.css?v1" rel="stylesheet">
@@ -52,6 +55,27 @@
         </aside>
       </div>
     </div>
+
+    <!-- Gợi ý mua kèm: backend in danh sách fragment cart_recommend_single.html; rỗng thì CSS ẩn cả khối.
+         Chữ trung tính; giỏ trống CSS tự đổi sang bản "empty". -->
+    <section class="yq-reco" data-yq-reload-cart aria-label="Recommended products">
+      <div class="yq-reco__intro">
+        <div class="yq-reco__copy" data-ctx="default">
+          <div class="yq-eyebrow yq-eyebrow--gold">Before you check out</div>
+          <h2 class="yq-reco__title">You may also like</h2>
+          <p class="yq-reco__lead">More favourites from The Shop — treats, gifts and experiences.</p>
+        </div>
+        <div class="yq-reco__copy" data-ctx="empty">
+          <div class="yq-eyebrow yq-eyebrow--gold">Start here</div>
+          <h2 class="yq-reco__title">Guest favourites</h2>
+          <p class="yq-reco__lead">Our most-loved cakes, hampers and experiences.</p>
+        </div>
+        <a class="yq-link-arrow" href="$_BASE/shop">Shop all <svg class="yq-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></a>
+      </div>
+      <div class="yq-reco__list">
+        {$_htmlCartRecommend}
+      </div>
+    </section>
   </div>
 </section>
 
