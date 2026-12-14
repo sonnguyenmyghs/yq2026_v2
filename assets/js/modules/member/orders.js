@@ -53,6 +53,18 @@ jQuery(function () {
         card.find('.yq-ord__full').prop('hidden', !open);
     });
 
+    // Demo: xem thử thông báo rỗng — ?empty=1 (chưa có đơn nào), ?empty=pending / ?empty=completed (1 tab rỗng)
+    var emptyDemo = (window.location.search.match(/[?&]empty=(\w+)/) || [])[1];
+    if (emptyDemo) {
+        jQuery('#ordList [data-ord-pane]').each(function () {
+            var pane = jQuery(this).data('ord-pane');
+            if (emptyDemo == '1' || emptyDemo == pane) {
+                jQuery(this).find('.yq-ord__card').remove();
+                jQuery('#ordTabs [data-ord-tab="' + pane + '"] em').text('0');
+            }
+        });
+    }
+
     if (/[?&]tab=pending/.test(window.location.search)) {
         jQuery('#ordTabs [data-ord-tab="pending"]').click();
     }

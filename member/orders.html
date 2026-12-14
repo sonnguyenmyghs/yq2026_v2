@@ -519,7 +519,8 @@
                .yq-ord__price          <- @item.total_format
              .yq-ord__total            <- Total: @order.total_format @_OLD_CURRENCY_BY_CART
              Nút cuối: completed -> ReOrder button.run_reorder data-id="@order.id" data-type="@order.type" (giống template cũ); pending -> Pay now href="@_BASE/checkout/?order=@order.id"
-           .yq-ord__empty (mỗi pane 1 khối) <- bỏ hidden khi danh sách tab đó rỗng (count == 0)
+           .yq-ord__empty (mỗi pane 1 khối, cuối pane) <- KHÔNG cần biến: CSS tự hiện khi pane không có đơn;
+             cả 2 tab đều rỗng -> chữ data-when="none". Xem thử: orders.html?empty=1 (mọi đơn) / ?empty=pending
          JS (assets/js/modules/member/orders.js) chỉ chuyển tab + mở/đóng thẻ đơn + ReOrder, không render lại khối này. -->
     <div class="yq-ord">
       <div class="yq-ord__tabs" id="ordTabs" role="group" aria-label="Order status">
@@ -667,11 +668,17 @@
           </div>
         </article>
           <!-- @endforeach -->
-          <!-- Rỗng — PHP bỏ hidden khi @totalOrdersCompleted == 0 -->
-          <div class="yq-panel yq-empty yq-ord__empty" hidden>
+          <!-- Thông báo rỗng: CSS tự hiện khi pane không có đơn nào; khách chưa có đơn nào ở cả 2 tab -> hiện bản data-when="none" -->
+          <div class="yq-panel yq-empty yq-ord__empty" role="status">
             <div class="yq-empty__icon"><svg class="yq-i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20.5 7.5v9L12 21 3.5 16.5v-9L12 3Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></div>
-            <h3 class="yq-h3 mb-2">No completed orders</h3>
-            <p class="yq-muted mb-4">Your completed orders will be listed here.</p>
+            <div class="yq-ord__emptymsg" data-when="tab">
+              <h3 class="yq-h3 mb-2">No completed orders yet</h3>
+              <p class="yq-muted mb-4">Orders you have paid for will appear here, ready to view or reorder.</p>
+            </div>
+            <div class="yq-ord__emptymsg" data-when="none">
+              <h3 class="yq-h3 mb-2">You have not placed an order yet</h3>
+              <p class="yq-muted mb-4">When you order from The Shop, your orders and payment status will appear here.</p>
+            </div>
             <a class="yq-btn" href="../shop.html">Browse the shop <svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></a>
           </div>
         </div>
@@ -764,11 +771,17 @@
           </div>
         </article>
           <!-- @endforeach -->
-          <!-- Rỗng — PHP bỏ hidden khi @totalOrdersPending == 0 -->
-          <div class="yq-panel yq-empty yq-ord__empty" hidden>
-            <div class="yq-empty__icon"><svg class="yq-i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20.5 7.5v9L12 21 3.5 16.5v-9L12 3Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg></div>
-            <h3 class="yq-h3 mb-2">No pending payments</h3>
-            <p class="yq-muted mb-4">Everything is paid for — nothing waiting here.</p>
+          <!-- Thông báo rỗng: CSS tự hiện khi pane không có đơn nào; khách chưa có đơn nào ở cả 2 tab -> hiện bản data-when="none" -->
+          <div class="yq-panel yq-empty yq-ord__empty" role="status">
+            <div class="yq-empty__icon"><svg class="yq-i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><polyline points="8 12.5 11 15.5 16.5 9.5"/></svg></div>
+            <div class="yq-ord__emptymsg" data-when="tab">
+              <h3 class="yq-h3 mb-2">No pending payments</h3>
+              <p class="yq-muted mb-4">You are all paid up — nothing is waiting for payment.</p>
+            </div>
+            <div class="yq-ord__emptymsg" data-when="none">
+              <h3 class="yq-h3 mb-2">You have not placed an order yet</h3>
+              <p class="yq-muted mb-4">When you order from The Shop, your orders and payment status will appear here.</p>
+            </div>
             <a class="yq-btn" href="../shop.html">Browse the shop <svg class="yq-i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><polyline points="13 6 19 12 13 18"/></svg></a>
           </div>
         </div>

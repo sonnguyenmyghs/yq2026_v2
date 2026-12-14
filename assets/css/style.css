@@ -1091,6 +1091,14 @@ input.yq-qty__val:focus{ outline: 1px solid var(--yq-gold); outline-offset: 2px;
 
 /* --- thẻ đơn hàng --- */
 .yq-ord__list{ display: grid; gap: 20px; }
+/* Thông báo rỗng — CSS tự hiện, không cần JS / biến backend:
+   pane không có phần tử nào ngoài .yq-ord__empty -> hiện khối rỗng (chữ data-when="tab");
+   cả 2 pane đều rỗng (khách chưa có đơn nào) -> đổi sang chữ data-when="none". */
+.yq-ord__empty{ display: none; }
+.yq-ord__list:not(:has(> :not(.yq-ord__empty))) > .yq-ord__empty{ display: block; }
+.yq-ord__emptymsg[data-when="none"]{ display: none; }
+.yq-ord:not(:has(.yq-ord__list > :not(.yq-ord__empty))) .yq-ord__emptymsg[data-when="tab"]{ display: none; }
+.yq-ord:not(:has(.yq-ord__list > :not(.yq-ord__empty))) .yq-ord__emptymsg[data-when="none"]{ display: block; }
 .yq-ord__card{
   border: 1px solid var(--yq-line); border-radius: var(--yq-radius);
   background: var(--yq-paper); overflow: hidden;

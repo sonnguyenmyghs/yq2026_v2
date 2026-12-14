@@ -36,11 +36,9 @@ jQuery(function () {
         card.find('.yq-ord__full').prop('hidden', !open);
     });
 
-    // Lúc tải trang: mở đơn đầu mỗi tab, tab rỗng hiện khối empty, có tab=pending thì mở tab Pending
+    // Lúc tải trang: mở đơn đầu mỗi tab (khối rỗng do CSS tự hiện), có tab=pending thì mở tab Pending
     jQuery('#ordList [data-ord-pane]').each(function () {
-        var cards = jQuery(this).find('.yq-ord__card');
-        jQuery(this).find('.yq-ord__empty').prop('hidden', cards.length > 0);
-        cards.first().find('[data-ord-toggle]').click();
+        jQuery(this).find('.yq-ord__card').first().find('[data-ord-toggle]').click();
     });
     if (/[?&]tab=pending/.test(window.location.search)) {
         jQuery('#ordTabs [data-ord-tab="pending"]').click();
