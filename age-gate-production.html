@@ -1,15 +1,112 @@
 <!-- =====================================================================
-     AGE GATE — popup xác nhận tuổi cho danh mục rượu (partial, include 1 lần trong layout, cuối body)
-     Layout đã có jQuery + Bootstrap 5 JS. Bản xem thử: shop.html?cat=beverages (repo yq2026).
-     Popup tự mở khi chưa có cookie yq_age_ok và:
-       - URL có redeem_category (hoặc cat) nằm trong data-age-cats: điền id các danh mục rượu, ngăn bằng dấu phẩy
-         (ID_DANH_MUC_RUOU bên dưới là chỗ cần thay), hoặc
-       - trang có phần tử mang thuộc tính data-age-restricted (in trên trang chi tiết sản phẩm rượu).
-     Yes: cookie yq_age_ok=1 trong data-remember-days ngày (0 = theo phiên). No: thông báo + về shop, không đóng được.
-     Link Terms / Privacy: kiểm tra lại route trước khi deploy.
+     AGE GATE: popup xác nhận 18+ cho danh mục rượu. Một file gồm CSS + HTML + JS.
+     Include 1 lần trong layout, cuối body. Cần Bootstrap 5 JS và style.css của skin.
+
+     POPUP TỰ MỞ MỖI LẦN VÀO TRANG (không lưu cookie, Yes chỉ đóng popup) khi:
+       1. link là /reward/?redeem_category=ID và ID nằm trong data-age-cats, hoặc
+       2. trang có phần tử mang thuộc tính data-age-restricted (in ở trang chi tiết sản phẩm rượu).
+     CẦN SỬA: thay ID_DANH_MUC_RUOU bằng id danh mục rượu thật, nhiều id thì ngăn bằng dấu phẩy (12,15).
+     Chỗ mở popup: cuối script, đoạn TRIGGER.
+     Link Terms / Privacy / Shop: kiểm tra lại route trước khi deploy.
      ===================================================================== -->
-<link href="$_SKIN_NO_CDN/assets/css/parts/age-gate.css?v1" rel="stylesheet">
-<div class="modal fade yq-age" id="yqAgeGate" tabindex="-1" aria-labelledby="yqAgeTitle" aria-modal="true" role="dialog" data-age-cats="ID_DANH_MUC_RUOU" data-remember-days="30">
+<style type="text/css">
+.yq-age .modal-dialog{
+  max-width: 520px;
+}
+.yq-age .modal-content{
+  border: 0;
+  border-radius: var(--yq-radius);
+  background: var(--yq-paper);
+  box-shadow: var(--yq-shadow-lg);
+  padding: clamp(32px,5vw,48px) clamp(22px,5vw,44px);
+  text-align: center;
+}
+/* Nền mờ đậm: không đọc được danh mục phía sau trước khi xác nhận */
+body:has(#yqAgeGate.show) .modal-backdrop.show{
+  opacity: 1;
+  background: rgba(23,22,19,.72);
+  backdrop-filter: blur(6px);
+}
+.yq-age__icon{
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yq-gold-soft);
+  color: var(--yq-gold-dark);
+}
+.yq-age__eyebrow{
+  margin-bottom: 10px;
+}
+.yq-age__note{
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--yq-body);
+  margin: 0 auto 6px;
+  max-width: 34ch;
+}
+.yq-age__title{
+  font-family: var(--yq-serif);
+  font-size: clamp(1.6rem,4vw,2.1rem);
+  line-height: 1.2;
+  color: var(--yq-ink);
+  margin: 14px 0 28px;
+  text-wrap: balance;
+}
+.yq-age__actions{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.yq-age__actions .yq-btn{
+  justify-content: center;
+  min-height: 48px;
+  width: 100%;
+}
+.yq-age__fine{
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--yq-body);
+  margin: 22px 0 0;
+}
+.yq-age__fine a{
+  color: var(--yq-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.yq-age__fine a:hover{
+  color: var(--yq-gold-dark);
+}
+.yq-age__retry{
+  margin-top: 16px;
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--yq-body);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.yq-age__retry:hover{
+  color: var(--yq-ink);
+}
+.yq-age .yq-btn:focus-visible,
+.yq-age a:focus-visible,
+.yq-age__retry:focus-visible{
+  outline: 2px solid var(--yq-gold-dark);
+  outline-offset: 3px;
+}
+@media (max-width: 479.98px){
+  .yq-age__actions{
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<div class="modal fade yq-age" id="yqAgeGate" tabindex="-1" aria-labelledby="yqAgeTitle" aria-modal="true" role="dialog" data-bs-backdrop="static" data-bs-keyboard="false" data-age-cats="ID_DANH_MUC_RUOU">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div data-age-step="ask">
@@ -18,7 +115,7 @@
         <p class="yq-age__note">To enter this section, you must be of legal drinking age in Singapore.</p>
         <h2 class="yq-age__title" id="yqAgeTitle">Are you 18 years of age or older?</h2>
         <div class="yq-age__actions">
-          <button class="yq-btn" type="button" data-age-yes data-age-focus>Yes, I am 18+</button>
+          <button class="yq-btn" type="button" data-bs-dismiss="modal" data-age-focus>Yes, I am 18+</button>
           <button class="yq-btn yq-btn--yqost" type="button" data-age-no>No</button>
         </div>
         <p class="yq-age__fine">By selecting Yes, you agree to our <a href="$_BASE/terms" target="_blank" rel="noopener">Terms &amp; Conditions</a> and <a href="$_BASE/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
@@ -33,4 +130,32 @@
     </div>
   </div>
 </div>
-<script src="$_SKIN_NO_CDN/assets/js/modules/age-gate.js?v1"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var box = document.getElementById('yqAgeGate');
+    var modal = new bootstrap.Modal(box);
+
+    /* Đổi bước: ask (hỏi tuổi) hoặc no (chưa đủ tuổi) */
+    function showStep(name) {
+        box.querySelector('[data-age-step="ask"]').hidden = name !== 'ask';
+        box.querySelector('[data-age-step="no"]').hidden = name !== 'no';
+        box.querySelector('[data-age-step="' + name + '"] [data-age-focus]').focus();
+    }
+
+    box.querySelector('[data-age-no]').addEventListener('click', function () {
+        showStep('no');
+    });
+    box.querySelector('[data-age-retry]').addEventListener('click', function () {
+        showStep('ask');
+    });
+
+    /* TRIGGER: tự mở khi vào danh mục rượu hoặc trang sản phẩm rượu */
+    var wineCats = box.getAttribute('data-age-cats').replace(/ /g, '').split(',');
+    var currentCat = new URLSearchParams(location.search).get('redeem_category');
+    var isWinePage = wineCats.includes(currentCat) || document.querySelector('[data-age-restricted]');
+
+    if (isWinePage) {
+        modal.show();
+    }
+});
+</script>
